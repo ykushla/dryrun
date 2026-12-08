@@ -31,6 +31,7 @@
     button:active:not(:disabled) { background: #343943; }
     button:disabled { opacity: .45; cursor: not-allowed; }
     #result { display: block; font-size: clamp(22px, 12vw, 76px); line-height: 1.1; font-weight: 750; font-variant-numeric: tabular-nums; letter-spacing: -.045em; max-width: 100%; white-space: nowrap; }
+    #result .separator { display: inline-block; margin: 0 .22em; font-size: .55em; font-weight: 600; color: #9ca3af; vertical-align: .13em; letter-spacing: 0; }
     .action { font-size: 15px; font-weight: 600; color: #c0c5ce; }
     .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
     footer { text-align: center; font-size: 11px; color: #777e88; }
@@ -67,7 +68,7 @@
       <span class="action">Натисни для генерації</span>
     </button>
     <span class="sr-only" id="announcement" role="status" aria-live="polite" aria-atomic="true"></span>
-    <footer>v1.6</footer>
+    <footer>v1.7</footer>
   </main>
   <script>
     'use strict';
@@ -152,7 +153,11 @@
       const v = randomTicks(config.min, config.max);
       const h = randomTicks(-config.spread, config.spread);
       const pair = `${formatDirection(v, 'U', 'D')} ${formatDirection(h, 'L', 'R')}`;
-      result.textContent = pair;
+      const [first, second] = pair.split(' ');
+      const separator = document.createElement('span');
+      separator.className = 'separator';
+      separator.textContent = '·';
+      result.replaceChildren(document.createTextNode(first), separator, document.createTextNode(second));
       fitResult();
       announcement.textContent = `Результат: ${pair}`;
     });
