@@ -67,7 +67,7 @@
       <span class="action">Натисни для генерації</span>
     </button>
     <span class="sr-only" id="announcement" role="status" aria-live="polite" aria-atomic="true"></span>
-    <footer>v1.5</footer>
+    <footer>v1.6</footer>
   </main>
   <script>
     'use strict';
@@ -112,20 +112,19 @@
       return negative && magnitude !== 0 ? -magnitude : magnitude;
     }
     function validate() {
-      const [min, max, spread] = inputs.map(input => parseTicks(input.value));
-      const orderOK = min !== null && max !== null && min <= max;
-      const spreadOK = spread !== null && spread >= 0;
-      const valid = orderOK && spreadOK;
-      verticalMin.setAttribute('aria-invalid', String(min === null || (max !== null && min > max)));
-      verticalMax.setAttribute('aria-invalid', String(max === null || (min !== null && min > max)));
-      horizontal.setAttribute('aria-invalid', String(!spreadOK));
+      const ticks = inputs.map(input => parseTicks(input.value));
+      const valid = ticks.every(value => value !== null);
+      inputs.forEach((input, i) => input.setAttribute('aria-invalid', String(ticks[i] === null)));
       generate.disabled = !valid;
       hint.classList.toggle('error', !valid);
-      if (min === null || max === null || spread === null) hint.textContent = 'Введи числа з не більш ніж одним десятковим знаком (до 100 000 000 за модулем).';
-      else if (!orderOK) hint.textContent = 'Вертикальний мінімум не може перевищувати максимум.';
-      else if (!spreadOK) hint.textContent = 'Горизонтальний розкид має бути невід’ємним.';
-      else hint.textContent = 'Крок генерації: 0,1';
-      return valid ? { min, max, spread } : null;
+      if (!valid) {
+        hint.textContent = 'Введи числа з не більш ніж одним десятковим знаком (до 100 000 000 за модулем).';
+        return null;
+      }
+      // Each field represents a magnitude; the field determines its direction.
+      const [down, up, spread] = ticks.map(value => Math.abs(value));
+      hint.textContent = 'Крок генерації: 0,1';
+      return { min: -down, max: up, spread };
     }
     function randomTicks(min, max) {
       return min + Math.floor(Math.random() * (max - min + 1));
