@@ -7,84 +7,158 @@
   <meta name="color-scheme" content="dark">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Random">
-  <title>Random</title>
+  <meta name="apple-mobile-web-app-title" content="Dry Run">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <title>Dry Run</title>
   <style>
     :root { color-scheme: dark; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #101113; color: #f5f6f8; }
     * { box-sizing: border-box; }
     body { margin: 0; min-height: 100vh; min-height: 100dvh; }
-    main { width: min(100%, 600px); min-height: 100vh; min-height: 100dvh; margin: 0 auto; padding: calc(24px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left)); display: flex; flex-direction: column; gap: 18px; }
+    main { width: min(100%, 600px); min-height: 100vh; min-height: 100dvh; margin: 0 auto; padding: calc(16px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left)); display: flex; flex-direction: column; gap: 14px; }
     h1 { margin: 0; font-size: 25px; font-weight: 700; letter-spacing: -.04em; }
-    label { display: block; font-size: 14px; font-weight: 600; color: #b7bbc4; margin-bottom: 8px; }
-    input { width: 100%; min-height: 60px; border: 1px solid #3b3f46; border-radius: 14px; background: #1c1e22; color: #f5f6f8; padding: 12px 16px; font: inherit; font-size: 28px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .title-row { display: flex; align-items: center; gap: 10px; }
+    .title-icon { width: 30px; height: 30px; flex: 0 0 auto; display: block; }
+    .fields { display: grid; gap: 9px; }
+    .field { display: grid; grid-template-columns: minmax(0,1fr) minmax(90px, 36%); align-items: center; gap: 12px; }
+    label { font-size: 15px; font-weight: 600; color: #b7bbc4; }
+    input { width: 100%; min-height: 48px; border: 1px solid #3b3f46; border-radius: 12px; background: #1c1e22; color: #f5f6f8; padding: 8px 12px; font: inherit; font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
     input:focus-visible, button:focus-visible { outline: 2px solid #a8c5ff; outline-offset: 3px; }
     input[aria-invalid="true"] { border-color: #ff8b8b; }
-    .hint { margin: 8px 0 0; font-size: 13px; color: #a5aab4; min-height: 1.4em; }
+    .hint { margin: 0; font-size: 13px; color: #a5aab4; min-height: 1.4em; }
     .hint.error { color: #ff9b9b; }
-    button { width: 100%; min-height: 50vh; min-height: 50dvh; flex: 1; border: 1px solid #42464e; border-radius: 24px; background: #24272c; color: #f5f6f8; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 20px; padding: 20px; font: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; }
+    button { width: 100%; min-height: 50vh; min-height: 50dvh; flex: 1; border: 1px solid #42464e; border-radius: 24px; background: #24272c; color: #f5f6f8; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 20px; padding: 12px; font: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; }
     button:active:not(:disabled) { background: #343943; }
     button:disabled { opacity: .45; cursor: not-allowed; }
-    #result { font-size: clamp(76px, 24vw, 150px); line-height: 1; font-weight: 750; font-variant-numeric: tabular-nums; letter-spacing: -.06em; max-width: 100%; overflow-wrap: anywhere; }
+    #result { display: block; font-size: clamp(22px, 12vw, 76px); line-height: 1.1; font-weight: 750; font-variant-numeric: tabular-nums; letter-spacing: -.045em; max-width: 100%; white-space: nowrap; }
     .action { font-size: 15px; font-weight: 600; color: #c0c5ce; }
     .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
     footer { text-align: center; font-size: 11px; color: #777e88; }
     @media (orientation: landscape) and (max-height: 520px) {
-      main { gap: 10px; padding-top: calc(10px + env(safe-area-inset-top)); padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
-      button { min-height: 45dvh; gap: 8px; } #result { font-size: clamp(48px, 18vh, 100px); }
-      input { min-height: 46px; font-size: 22px; }
+      main { width: min(100%, 960px); display: grid; grid-template-columns: minmax(220px, 40%) minmax(0, 1fr); grid-template-rows: auto auto 1fr auto; gap: 10px 18px; padding-top: calc(10px + env(safe-area-inset-top)); padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+      h1, .fields, .hint { grid-column: 1; } button { grid-column: 2; grid-row: 1 / 4; min-height: 55dvh; gap: 10px; } footer { grid-column: 1 / -1; } #result { font-size: clamp(22px, 8vw, 76px); }
+      input { min-height: 42px; font-size: 21px; }
     }
   </style>
 </head>
 <body>
   <main>
-    <h1>Random</h1>
-    <section>
-      <label for="maximum">Максимальне число</label>
-      <input id="maximum" type="text" inputmode="decimal" value="10" autocomplete="off" spellcheck="false" aria-describedby="hint">
-      <p class="hint" id="hint">Діапазон: 0,0 – 10,0 · крок 0,1</p>
+    <div class="title-row">
+      <img class="title-icon" src="icon.svg" alt="" aria-hidden="true">
+      <h1>Dry Run</h1>
+    </div>
+    <section class="fields" aria-label="Параметри генерації">
+      <div class="field">
+        <label for="vertical-min">Ліміт вниз</label>
+        <input id="vertical-min" type="text" inputmode="text" value="0" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="hint">
+      </div>
+      <div class="field">
+        <label for="vertical-max">Ліміт вверх</label>
+        <input id="vertical-max" type="text" inputmode="text" value="10" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="hint">
+      </div>
+      <div class="field">
+        <label for="horizontal">Горизонтальний розкид</label>
+        <input id="horizontal" type="text" inputmode="decimal" value="2" autocomplete="off" spellcheck="false" aria-describedby="hint">
+      </div>
     </section>
-    <button id="generate" type="button" aria-label="Згенерувати випадкове число">
+    <p class="hint" id="hint">Крок генерації: 0,1</p>
+    <button id="generate" type="button" aria-label="Згенерувати випадкову пару чисел">
       <span id="result" aria-hidden="true">—</span>
       <span class="action">Натисни для генерації</span>
     </button>
     <span class="sr-only" id="announcement" role="status" aria-live="polite" aria-atomic="true"></span>
-    <footer>v1.0</footer>
+    <footer>v1.5</footer>
   </main>
   <script>
     'use strict';
-    const maximum = document.getElementById('maximum');
+    const verticalMin = document.getElementById('vertical-min');
+    const verticalMax = document.getElementById('vertical-max');
+    const horizontal = document.getElementById('horizontal');
     const generate = document.getElementById('generate');
     const result = document.getElementById('result');
     const hint = document.getElementById('hint');
     const announcement = document.getElementById('announcement');
-    const format = ticks => `${Math.floor(ticks / 10)}.${ticks % 10}`;
-    const display = ticks => format(ticks).replace('.', ',');
-    function getMaxTicks() {
-      const raw = maximum.value.trim().replace(',', '.');
-      if (!/^(?:\d+(?:\.\d?)?|\.\d)$/.test(raw)) return null;
-      const [whole = '', fraction = ''] = raw.split('.');
-      const ticks = Number(whole || '0') * 10 + Number(fraction || '0');
-      return Number.isSafeInteger(ticks) && ticks >= 0 && ticks < Number.MAX_SAFE_INTEGER ? ticks : null;
+    const inputs = [verticalMin, verticalMax, horizontal];
+    const storageKey = 'dry-run.settings';
+    function saveSettings() {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(
+          Object.fromEntries(inputs.map(input => [input.id, input.value]))
+        ));
+      } catch (error) {
+        // The page remains usable when browser storage is unavailable.
+      }
+    }
+    function restoreSettings() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(storageKey));
+        if (!saved || typeof saved !== 'object') return;
+        inputs.forEach(input => {
+          if (typeof saved[input.id] === 'string') input.value = saved[input.id];
+        });
+      } catch (error) {
+        // Keep the original input defaults if storage is unavailable or invalid.
+      }
+    }
+
+    // Work in integer tenths to avoid floating-point rounding of range endpoints.
+    function parseTicks(value) {
+      const raw = value.trim().replace(',', '.').replace('−', '-');
+      if (!/^[+-]?(?:\d+(?:\.\d?)?|\.\d)$/.test(raw)) return null;
+      const negative = raw.startsWith('-');
+      const [whole = '', fraction = ''] = raw.replace(/^[+-]/, '').split('.');
+      const magnitude = Number(whole || '0') * 10 + Number(fraction || '0');
+      if (!Number.isSafeInteger(magnitude) || magnitude > 1000000000) return null;
+      return negative && magnitude !== 0 ? -magnitude : magnitude;
     }
     function validate() {
-      const ticks = getMaxTicks();
-      const valid = ticks !== null;
-      maximum.setAttribute('aria-invalid', String(!valid));
+      const [min, max, spread] = inputs.map(input => parseTicks(input.value));
+      const orderOK = min !== null && max !== null && min <= max;
+      const spreadOK = spread !== null && spread >= 0;
+      const valid = orderOK && spreadOK;
+      verticalMin.setAttribute('aria-invalid', String(min === null || (max !== null && min > max)));
+      verticalMax.setAttribute('aria-invalid', String(max === null || (min !== null && min > max)));
+      horizontal.setAttribute('aria-invalid', String(!spreadOK));
       generate.disabled = !valid;
       hint.classList.toggle('error', !valid);
-      hint.textContent = valid ? `Діапазон: 0,0 – ${display(ticks)} · крок 0,1` : 'Введи невід’ємне число з не більш ніж одним десятковим знаком.';
-      return ticks;
+      if (min === null || max === null || spread === null) hint.textContent = 'Введи числа з не більш ніж одним десятковим знаком (до 100 000 000 за модулем).';
+      else if (!orderOK) hint.textContent = 'Вертикальний мінімум не може перевищувати максимум.';
+      else if (!spreadOK) hint.textContent = 'Горизонтальний розкид має бути невід’ємним.';
+      else hint.textContent = 'Крок генерації: 0,1';
+      return valid ? { min, max, spread } : null;
     }
-    maximum.addEventListener('input', () => { validate(); result.textContent = '—'; announcement.textContent = ''; });
+    function randomTicks(min, max) {
+      return min + Math.floor(Math.random() * (max - min + 1));
+    }
+    function formatDirection(ticks, positive, negative) {
+      const abs = Math.abs(ticks);
+      const prefix = ticks > 0 ? positive : ticks < 0 ? negative : '';
+      return prefix + Math.floor(abs / 10) + '.' + (abs % 10);
+    }
+    function fitResult() {
+      result.style.fontSize = '';
+      const width = generate.clientWidth - 24;
+      const natural = result.scrollWidth;
+      if (natural > width && width > 0) {
+        result.style.fontSize = `${Math.max(10, Math.floor(parseFloat(getComputedStyle(result).fontSize) * width / natural))}px`;
+      }
+    }
+    inputs.forEach(input => input.addEventListener('input', () => {
+      saveSettings();
+      validate(); result.textContent = '—'; announcement.textContent = ''; fitResult();
+    }));
     generate.addEventListener('click', () => {
-      const maxTicks = validate();
-      if (maxTicks === null) return;
-      // Sample an integer from 0 through maxTicks, then display tenths.
-      const ticks = Math.floor(Math.random() * (maxTicks + 1));
-      const value = display(ticks);
-      result.textContent = value;
-      announcement.textContent = `Результат: ${value}`;
+      const config = validate();
+      if (!config) return;
+      const v = randomTicks(config.min, config.max);
+      const h = randomTicks(-config.spread, config.spread);
+      const pair = `${formatDirection(v, 'U', 'D')} ${formatDirection(h, 'L', 'R')}`;
+      result.textContent = pair;
+      fitResult();
+      announcement.textContent = `Результат: ${pair}`;
     });
+    window.addEventListener('resize', fitResult);
+    restoreSettings();
     validate();
   </script>
 </body>
